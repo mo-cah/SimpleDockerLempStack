@@ -1,0 +1,72 @@
+name: quickLemp
+
+services:
+  web: 
+    build: ./nginx/.
+    ports:
+      - "80:80"
+    
+    volumes:
+      # nginx page content from the hosts filesystem
+      - ./content:/usr/share/nginx/html
+
+      # nginx config
+      - type: bind
+        source: ./nginx/configs/
+        target: /etc/nginx/conf.d/
+
+    depends_on:
+      - php      
+
+    networks:
+      - webnet
+
+    # develop:
+    #   watch:
+    #     - action: sync  
+    #       path: ./content
+    #       target: /usr/share/nginx/html
+
+  php:
+    build: ./php/.
+    restart: always
+    ports:
+      - ":9000"
+    volumes:
+    # COMMENT / UNCOMMENT based on whether you are develping
+      - ./php/php.ini-development:/usr/local/etc/php/conf.d/php.ini
+      # - ./php/php.ini-production:/usr/local/etc/conf.d/php.ini.conf
+
+      # php page content from the hosts filesystem
+      - ./content:/usr/share/nginx/html
+  
+    networks:
+      - webnet
+
+  sql:
+    build: ./mariadb/.
+    ports:
+      - ":3306"
+    restart: always
+    environment:
+        MYSQL_DATABASE: mydb
+        MYSQL_USER: myuser
+        MYSQL_PASSWORD: password
+        MYSQL_ROOT_PASSWORD: secret
+
+    volumes:
+      - sql:/var/lib/mysql
+      - ./mariadb/docker-entrypoint-initdb.d/:/docker-entrypoint-initdb.d/
+
+networks:
+  webnet:
+    driver: bridge
+volumes:
+
+  # Database volume
+  # Used by SQL
+  sql:
+  
+
+
+

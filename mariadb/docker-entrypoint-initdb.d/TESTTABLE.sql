@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS USERS (
+    name varchar(32) DEFAULT NULL
+);
